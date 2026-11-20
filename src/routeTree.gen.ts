@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CallRouteImport } from './routes/call'
+import { Route as HistoryRouteImport } from './routes/history'
+import { Route as HomeRouteImport } from './routes/home'
+import { Route as LanguageRouteImport } from './routes/language'
+import { Route as MedicineRouteImport } from './routes/medicine'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as RemindersIdRouteImport } from './routes/reminders.$id'
+import { Route as RemindersNewRouteImport } from './routes/reminders.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CallRoute = CallRouteImport.update({
+  id: '/call',
+  path: '/call',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LanguageRoute = LanguageRouteImport.update({
+  id: '/language',
+  path: '/language',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MedicineRoute = MedicineRouteImport.update({
+  id: '/medicine',
+  path: '/medicine',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RemindersIdRoute = RemindersIdRouteImport.update({
+  id: '/reminders/$id',
+  path: '/reminders/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RemindersNewRoute = RemindersNewRouteImport.update({
+  id: '/reminders/new',
+  path: '/reminders/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/call': typeof CallRoute
+  '/history': typeof HistoryRoute
+  '/home': typeof HomeRoute
+  '/language': typeof LanguageRoute
+  '/medicine': typeof MedicineRoute
+  '/profile': typeof ProfileRoute
+  '/reminders/$id': typeof RemindersIdRoute
+  '/reminders/new': typeof RemindersNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/call': typeof CallRoute
+  '/history': typeof HistoryRoute
+  '/home': typeof HomeRoute
+  '/language': typeof LanguageRoute
+  '/medicine': typeof MedicineRoute
+  '/profile': typeof ProfileRoute
+  '/reminders/$id': typeof RemindersIdRoute
+  '/reminders/new': typeof RemindersNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/call': typeof CallRoute
+  '/history': typeof HistoryRoute
+  '/home': typeof HomeRoute
+  '/language': typeof LanguageRoute
+  '/medicine': typeof MedicineRoute
+  '/profile': typeof ProfileRoute
+  '/reminders/$id': typeof RemindersIdRoute
+  '/reminders/new': typeof RemindersNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/call'
+    | '/history'
+    | '/home'
+    | '/language'
+    | '/medicine'
+    | '/profile'
+    | '/reminders/$id'
+    | '/reminders/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/call'
+    | '/history'
+    | '/home'
+    | '/language'
+    | '/medicine'
+    | '/profile'
+    | '/reminders/$id'
+    | '/reminders/new'
+  id:
+    | '__root__'
+    | '/'
+    | '/call'
+    | '/history'
+    | '/home'
+    | '/language'
+    | '/medicine'
+    | '/profile'
+    | '/reminders/$id'
+    | '/reminders/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CallRoute: typeof CallRoute
+  HistoryRoute: typeof HistoryRoute
+  HomeRoute: typeof HomeRoute
+  LanguageRoute: typeof LanguageRoute
+  MedicineRoute: typeof MedicineRoute
+  ProfileRoute: typeof ProfileRoute
+  RemindersIdRoute: typeof RemindersIdRoute
+  RemindersNewRoute: typeof RemindersNewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/call': {
+      id: '/call'
+      path: '/call'
+      fullPath: '/call'
+      preLoaderRoute: typeof CallRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/language': {
+      id: '/language'
+      path: '/language'
+      fullPath: '/language'
+      preLoaderRoute: typeof LanguageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/medicine': {
+      id: '/medicine'
+      path: '/medicine'
+      fullPath: '/medicine'
+      preLoaderRoute: typeof MedicineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reminders/$id': {
+      id: '/reminders/$id'
+      path: '/reminders/$id'
+      fullPath: '/reminders/$id'
+      preLoaderRoute: typeof RemindersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reminders/new': {
+      id: '/reminders/new'
+      path: '/reminders/new'
+      fullPath: '/reminders/new'
+      preLoaderRoute: typeof RemindersNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CallRoute: CallRoute,
+  HistoryRoute: HistoryRoute,
+  HomeRoute: HomeRoute,
+  LanguageRoute: LanguageRoute,
+  MedicineRoute: MedicineRoute,
+  ProfileRoute: ProfileRoute,
+  RemindersIdRoute: RemindersIdRoute,
+  RemindersNewRoute: RemindersNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

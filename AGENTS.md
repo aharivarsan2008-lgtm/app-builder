@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules (CareCall India)
+
+- The 3-call retry rule lives only in `src/lib/calls.ts` (pure, unit-tested); screens must call it rather than re-implement timing — one source of truth for a safety-critical rule.
+- App data is a demo store in `src/lib/store.ts` persisted to localStorage via `useSyncExternalStore` (server snapshot is `null`, screens render after load) — avoids hydration mismatches until a real backend is added.
+- All UI text goes through `src/lib/i18n.ts` (`useT()`); every key must exist for en, hi and ta — the app is used in all three languages.
