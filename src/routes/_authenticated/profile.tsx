@@ -1,5 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, Languages, PhoneCall, RotateCcw, ShieldCheck } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { ChevronRight, Languages, LogOut, PhoneCall, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/carecall/app-shell";
@@ -8,7 +10,7 @@ import { Field, TextInput } from "@/components/carecall/form";
 import { useT } from "@/components/carecall/use-t";
 import { Button } from "@/components/ui/button";
 import { LANGS } from "@/lib/i18n";
-import { actions, resetDemo, useAppState, type Profile } from "@/lib/store";
+import { useActions, useAppState, type Profile } from "@/lib/store";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -37,11 +39,21 @@ function ProfileBody({ profile }: { profile: Profile }) {
   const [name, setName] = useState(profile.name);
   const [phone, setPhone] = useState(profile.phone);
   const lang = LANGS.find((l) => l.code === profile.language);
+  const actions = useActions();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
-  const save = (e: FormEvent) => {
+  const save = async (e: FormEvent) => {
     e.preventDefault();
-    actions.saveProfile({ name: name.trim(), phone: phone.trim() });
-    toast.success(t("profileSaved"));
+    const ok = await actions.saveProfile({ name: name.trim(), phone: phone.trim() });
+    if (ok !== null) toast.success(t("profileSaved"));
+  };
+
+  const signOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", search: {}, replace: true });
   };
 
   return (
@@ -92,12 +104,9 @@ function ProfileBody({ profile }: { profile: Profile }) {
       <Button
         variant="ghost"
         className="mt-6 w-full text-muted-foreground"
-        onClick={() => {
-          resetDemo();
-          toast.success(t("resetDemo"));
-        }}
+        onClick={signOut}
       >
-        <RotateCcw aria-hidden /> {t("resetDemo")}
+        <LogOut aria-hidden /> {t("signOut")}
       </Button>
     </>
   );
