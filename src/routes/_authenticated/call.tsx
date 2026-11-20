@@ -5,9 +5,9 @@ import { CallPlanList } from "@/components/carecall/call-plan";
 import { useT } from "@/components/carecall/use-t";
 import { Button } from "@/components/ui/button";
 import { callPlan, initialCallState, nextCallAt, recordCall, type CallOutcome, type CallState } from "@/lib/calls";
-import { atTime, toDateKey } from "@/lib/schedule";
+import { zonedTime } from "@/lib/schedule";
 import { speak, stopSpeaking } from "@/lib/speech";
-import { actions, useAppState, type Reminder } from "@/lib/store";
+import { findLog, todayKey, useActions, useAppState, type Reminder } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 interface CallSearch {
@@ -15,7 +15,7 @@ interface CallSearch {
   record?: boolean;
 }
 
-export const Route = createFileRoute("/call")({
+export const Route = createFileRoute("/_authenticated/call")({
   validateSearch: (s: Record<string, unknown>): CallSearch => {
     const out: CallSearch = {};
     if (typeof s["reminderId"] === "string") out.reminderId = s["reminderId"];
@@ -57,15 +57,18 @@ function CallSimulator({ reminder, record }: { reminder: Reminder; record: boole
   const app = useAppState();
   const navigate = useNavigate();
   const { t, fmtTime } = useT();
-  const today = toDateKey(new Date());
-  const savedLog = record ? app?.logs.find((l) => l.id === `${reminder.id}:${today}`) : undefined;
+  const actions = useActions();
+  const timezone = app?.profile.timezone ?? "Asia/Kolkata";
+  const today = app ? todayKey(app) : "";
+  const savedLog = record && app ? findLog(app, reminder.id, today) : undefined;
+  const [busy, setBusy] = useState(false);
 
   const scheduledAt = useMemo(() => {
-    if (record) return atTime(today, reminder.time);
+    if (record) return zonedTime(today, reminder.time, timezone);
     const d = new Date();
     d.setSeconds(0, 0);
     return d;
-  }, [record, today, reminder.time]);
+  }, [record, today, reminder.time, timezone]);
 
   const [local, setLocal] = useState<CallState>(initialCallState());
   const call: CallState = record ? (savedLog ?? initialCallState()) : local;
@@ -78,10 +81,14 @@ function CallSimulator({ reminder, record }: { reminder: Reminder; record: boole
 
   useEffect(() => () => stopSpeaking(), []);
 
-  const outcome = (o: CallOutcome) => {
+  const outcome = async (o: CallOutcome) => {
     stopSpeaking();
-    if (record) actions.recordCall(reminder.id, today, o);
-    else setLocal((s) => recordCall(s, o, new Date(scheduledAt.getTime() + s.attempts.length * 7 * 60_000)));
+    if (record) {
+      setBusy(true);
+      const ok = await actions.recordCallOutcome(reminder, today, o, timezone);
+      setBusy(false);
+      if (ok === null) return;
+    } else setLocal((s) => recordCall(s, o, new Date(scheduledAt.getTime() + s.attempts.length * 7 * 60_000)));
     setRinging(false);
   };
 
@@ -124,16 +131,16 @@ function CallSimulator({ reminder, record }: { reminder: Reminder; record: boole
             </div>
 
             <p className="mt-5 text-center text-lg font-bold">{t("pressToConfirm")}</p>
-            <Button variant="confirm" size="xl" className="mt-3" onClick={() => outcome("pressed_1")}>
+            <Button variant="confirm" size="xl" className="mt-3" disabled={busy} onClick={() => outcome("pressed_1")}>
               {t("confirmBtn")}
             </Button>
             <p className="mt-3 text-center text-base text-call-muted">{t("answeringNote")}</p>
 
             <div className="mt-auto grid gap-3 pt-6">
-              <Button variant="callGhost" size="lg" onClick={() => outcome("answered_no_press")}>
+              <Button variant="callGhost" size="lg" disabled={busy} onClick={() => outcome("answered_no_press")}>
                 <PhoneOff aria-hidden /> {t("hangUp")}
               </Button>
-              <Button variant="callGhost" size="lg" onClick={() => outcome("no_answer")}>
+              <Button variant="callGhost" size="lg" disabled={busy} onClick={() => outcome("no_answer")}>
                 <BellOff aria-hidden /> {t("noAnswer")}
               </Button>
             </div>

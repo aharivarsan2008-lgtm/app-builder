@@ -62,3 +62,40 @@ export function nextOccurrence(r: Schedulable, from: string): string | null {
   }
   return null;
 }
+
+export const DEFAULT_TIMEZONE = "Asia/Kolkata";
+
+function zoneParts(d: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(d);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+  return { y: get("year"), m: get("month"), d: get("day"), h: get("hour"), mi: get("minute"), s: get("second") };
+}
+
+/** The calendar date (yyyy-mm-dd) of an instant in the given time zone. */
+export function dateKeyInZone(d: Date, timeZone: string): string {
+  const p = zoneParts(d, timeZone);
+  return `${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`;
+}
+
+/** The instant when the wall clock in `timeZone` shows `dateKey` at `time` (HH:mm). */
+export function zonedTime(dateKey: string, time: string, timeZone: string): Date {
+  const [y, mo, d] = dateKey.split("-").map(Number);
+  const [h, mi] = time.split(":").map(Number);
+  const wall = Date.UTC(y ?? 1970, (mo ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0);
+  let guess = wall;
+  for (let i = 0; i < 2; i++) {
+    const p = zoneParts(new Date(guess), timeZone);
+    const shown = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s);
+    guess += wall - shown;
+  }
+  return new Date(guess);
+}

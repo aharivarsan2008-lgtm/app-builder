@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { LANGS } from "@/lib/i18n";
 import { actions, resetDemo, useAppState, type Profile } from "@/lib/store";
 
-export const Route = createFileRoute("/profile")({
+export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
       { title: "Profile & test call — CareCall India" },

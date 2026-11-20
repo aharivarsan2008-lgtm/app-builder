@@ -8,12 +8,12 @@ import { ChoiceGroup, Field, SelectInput, TextArea, TextInput } from "@/componen
 import { useT } from "@/components/carecall/use-t";
 import { Button } from "@/components/ui/button";
 import { LANGS, type Lang } from "@/lib/i18n";
-import { toDateKey, type EndMode, type RepeatMode } from "@/lib/schedule";
+import { addDays, type EndMode, type RepeatMode } from "@/lib/schedule";
 import { speak } from "@/lib/speech";
-import { actions, useAppState, type Category, type Reminder, type Voice } from "@/lib/store";
+import { todayKey, useActions, useAppState, type Category, type Reminder, type Voice } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/reminders/new")({
+export const Route = createFileRoute("/_authenticated/reminders/new")({
   head: () => ({
     meta: [
       { title: "Add reminder — CareCall India" },
@@ -32,17 +32,19 @@ const CATS: Category[] = ["medicine", "insulin", "task", "appointment"];
 function AddReminder() {
   const state = useAppState();
   if (!state) return <AppShell back nav={false}>{null}</AppShell>;
-  return <AddReminderForm defaultPhone={state.profile.phone} defaultLang={state.profile.language} />;
+  return <AddReminderForm defaultPhone={state.profile.phone} defaultLang={state.profile.language} today={todayKey(state)} />;
 }
 
-function AddReminderForm({ defaultPhone, defaultLang }: { defaultPhone: string; defaultLang: Lang }) {
+function AddReminderForm({ defaultPhone, defaultLang, today }: { defaultPhone: string; defaultLang: Lang; today: string }) {
   const state = useAppState();
   const navigate = useNavigate();
   const { t, weekdayShort } = useT();
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<Category>("medicine");
   const [message, setMessage] = useState("");
-  const [startDate, setStartDate] = useState(toDateKey(new Date()));
+  const actions = useActions();
+  const [saving, setSaving] = useState(false);
+  const [startDate, setStartDate] = useState(today);
   const [time, setTime] = useState("08:00");
   const [repeat, setRepeat] = useState<RepeatMode>("daily");
   const [days, setDays] = useState<number[]>([]);
@@ -57,7 +59,7 @@ function AddReminderForm({ defaultPhone, defaultLang }: { defaultPhone: string; 
 
   const toggleDay = (d: number) => setDays((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d].sort()));
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
     if (!title.trim()) errs["title"] = t("required");
@@ -83,11 +85,15 @@ function AddReminderForm({ defaultPhone, defaultLang }: { defaultPhone: string; 
       language,
       voice,
       phone: phone.trim(),
+      // "Number of days" is stored as the matching end date.
       ...(endMode === "date" && endDate ? { endDate } : {}),
-      ...(endMode === "count" && Number(dayCount) > 0 ? { dayCount: Number(dayCount) } : {}),
+      ...(endMode === "count" && Number(dayCount) > 0 ? { endDate: addDays(startDate, Number(dayCount) - 1) } : {}),
       ...((category === "medicine" || category === "insulin") && medicineId ? { medicineId } : {}),
     };
-    const id = actions.addReminder(r);
+    setSaving(true);
+    const id = await actions.addReminder(r);
+    setSaving(false);
+    if (!id) return;
     toast.success(t("saved"));
     navigate({ to: "/reminders/$id", params: { id }, replace: true });
   };
@@ -259,7 +265,7 @@ function AddReminderForm({ defaultPhone, defaultLang }: { defaultPhone: string; 
           </Field>
         )}
 
-        <Button type="submit" size="lg">
+        <Button type="submit" size="lg" disabled={saving}>
           {t("save")}
         </Button>
       </form>

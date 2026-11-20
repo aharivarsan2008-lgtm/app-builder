@@ -3,10 +3,11 @@ import { Check } from "lucide-react";
 import { AppShell } from "@/components/carecall/app-shell";
 import { useT } from "@/components/carecall/use-t";
 import { LANGS, translate } from "@/lib/i18n";
-import { actions, useAppState } from "@/lib/store";
+import { useActions, useAppState } from "@/lib/store";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/language")({
+export const Route = createFileRoute("/_authenticated/language")({
   head: () => ({
     meta: [
       { title: "Choose language — CareCall India" },
@@ -25,6 +26,8 @@ function LanguagePage() {
   const navigate = useNavigate();
   const { t } = useT();
   const onboarded = !!state?.profile.onboarded;
+  const actions = useActions();
+  const [saving, setSaving] = useState(false);
 
   return (
     <AppShell title={t("language")} back nav={onboarded}>
@@ -32,16 +35,19 @@ function LanguagePage() {
       <p className="mt-2 text-lg text-muted-foreground">{t("languageHint")}</p>
       <div role="radiogroup" aria-label={t("chooseLanguage")} className="mt-8 space-y-4">
         {LANGS.map((l) => {
-          const selected = state?.profile.language === l.code;
+          const selected = onboarded && state?.profile.language === l.code;
           return (
             <button
               key={l.code}
               type="button"
               role="radio"
               aria-checked={selected}
-              onClick={() => {
-                actions.saveProfile({ language: l.code, onboarded: true });
-                navigate({ to: "/home" });
+              disabled={saving}
+              onClick={async () => {
+                setSaving(true);
+                const ok = await actions.saveProfile({ language: l.code });
+                setSaving(false);
+                if (ok !== null) navigate({ to: "/home" });
               }}
               className={cn(
                 "flex min-h-24 w-full items-center gap-4 rounded-3xl border-2 px-6 text-left transition-colors",

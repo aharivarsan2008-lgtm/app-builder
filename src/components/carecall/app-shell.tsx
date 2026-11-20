@@ -1,7 +1,8 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, History, House, Pill, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
-import { useAppState } from "@/lib/store";
+import { useAppQuery } from "@/lib/store";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useT } from "./use-t";
 
@@ -25,7 +26,8 @@ export function AppShell({
   action?: ReactNode;
   children: ReactNode;
 }) {
-  const state = useAppState();
+  const query = useAppQuery();
+  const state = query.data;
   const { t } = useT();
   const router = useRouter();
 
@@ -48,7 +50,18 @@ export function AppShell({
         </header>
       )}
       <main className={cn("flex-1 px-5 pt-4", nav ? "pb-36" : "pb-10")}>
-        {state ? children : <div className="mt-24 text-center text-xl text-muted-foreground">…</div>}
+        {state ? (
+          children
+        ) : query.isError ? (
+          <div role="alert" className="mt-24 space-y-5 text-center">
+            <p className="text-xl font-bold">{t("loadError")}</p>
+            <Button size="lg" onClick={() => query.refetch()}>
+              {t("tryAgain")}
+            </Button>
+          </div>
+        ) : (
+          <div className="mt-24 text-center text-xl text-muted-foreground" aria-busy="true">…</div>
+        )}
       </main>
       {nav && (
         <nav

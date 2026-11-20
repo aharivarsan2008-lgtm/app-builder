@@ -9,10 +9,10 @@ import { useT } from "@/components/carecall/use-t";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { isLowStock, remainingDays, remainingDoses } from "@/lib/stock";
-import { actions, useAppState, type Medicine } from "@/lib/store";
+import { useActions, useAppState, type Medicine } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/medicine")({
+export const Route = createFileRoute("/_authenticated/medicine")({
   head: () => ({
     meta: [
       { title: "Medicine stock — CareCall India" },
@@ -112,11 +112,16 @@ function Stat({ label, value }: { label: string; value: string }) {
 function RefillDialog({ medicine, onClose }: { medicine: Medicine | null; onClose: () => void }) {
   const { t } = useT();
   const [qty, setQty] = useState("");
-  const submit = (e: FormEvent) => {
+  const [saving, setSaving] = useState(false);
+  const actions = useActions();
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const n = Number(qty);
     if (!medicine || !(n > 0)) return;
-    actions.refill(medicine.id, n);
+    setSaving(true);
+    const ok = await actions.refill(medicine.id, n);
+    setSaving(false);
+    if (ok === null) return;
     toast.success(`${t("refillAdded")}: +${n} ${medicine.unit}`);
     setQty("");
     onClose();
@@ -135,7 +140,7 @@ function RefillDialog({ medicine, onClose }: { medicine: Medicine | null; onClos
               <TextInput id={id} type="number" inputMode="numeric" min={1} value={qty} onChange={(e) => setQty(e.target.value)} placeholder="30" autoFocus className="text-2xl" />
             )}
           </Field>
-          <Button type="submit" size="lg" disabled={!(Number(qty) > 0)}>
+          <Button type="submit" size="lg" disabled={saving || !(Number(qty) > 0)}>
             {t("addRefill")}
           </Button>
         </form>
@@ -151,11 +156,16 @@ function AddMedicineDialog({ open, onClose }: { open: boolean; onClose: () => vo
   const [perDose, setPerDose] = useState("1");
   const [low, setLow] = useState("5");
   const [unit, setUnit] = useState("tablets");
+  const actions = useActions();
+  const [saving, setSaving] = useState(false);
   const valid = name.trim() && Number(stock) >= 0 && stock !== "" && Number(perDose) > 0 && Number(low) >= 0;
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!valid) return;
-    actions.addMedicine({ name: name.trim(), stock: Number(stock), perDose: Number(perDose), lowThreshold: Number(low), unit: unit.trim() || "tablets" });
+    setSaving(true);
+    const ok = await actions.addMedicine({ name: name.trim(), stock: Number(stock), perDose: Number(perDose), lowThreshold: Number(low), unit: unit.trim() || "tablets" });
+    setSaving(false);
+    if (ok === null) return;
     setName("");
     setStock("");
     onClose();
@@ -184,7 +194,7 @@ function AddMedicineDialog({ open, onClose }: { open: boolean; onClose: () => vo
           <Field label={t("lowThreshold")}>
             {(id) => <TextInput id={id} type="number" inputMode="numeric" min={0} value={low} onChange={(e) => setLow(e.target.value)} />}
           </Field>
-          <Button type="submit" size="lg" disabled={!valid}>
+          <Button type="submit" size="lg" disabled={saving || !valid}>
             {t("addMedicine")}
           </Button>
         </form>

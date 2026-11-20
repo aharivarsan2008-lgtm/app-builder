@@ -3,11 +3,10 @@ import { AppShell } from "@/components/carecall/app-shell";
 import { Card, CategoryIcon, StatusBadge } from "@/components/carecall/bits";
 import { useT } from "@/components/carecall/use-t";
 import { MAX_CALLS } from "@/lib/calls";
-import { fromDateKey } from "@/lib/schedule";
 import { useAppState, type CallLog } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/history")({
+export const Route = createFileRoute("/_authenticated/history")({
   head: () => ({
     meta: [
       { title: "Call history — CareCall India" },
@@ -23,7 +22,7 @@ export const Route = createFileRoute("/history")({
 
 function HistoryPage() {
   const state = useAppState();
-  const { t, fmtDate, fmtTime } = useT();
+  const { t, fmtDateKey, fmtTime } = useT();
   if (!state) return <AppShell title={t("callHistory")}>{null}</AppShell>;
   const logs = state.logs
     .filter((l) => l.attempts.length > 0)
@@ -40,7 +39,7 @@ function HistoryPage() {
       )}
       {[...byDate.entries()].map(([date, items]) => (
         <section key={date} className="mb-8">
-          <h2 className="mb-3 text-xl font-bold text-primary">{fmtDate(fromDateKey(date))}</h2>
+          <h2 className="mb-3 text-xl font-bold text-primary">{fmtDateKey(date)}</h2>
           <ul className="space-y-3">
             {items.map((l) => {
               const r = state.reminders.find((x) => x.id === l.reminderId);

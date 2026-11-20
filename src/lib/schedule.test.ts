@@ -22,3 +22,15 @@ describe("reminder repeat", () => {
     expect(occursOn(r, "2026-12-04")).toBe(false);
   });
 });
+
+import { dateKeyInZone, zonedTime } from "./schedule";
+
+describe("India time zone", () => {
+  it("8:00 AM in Asia/Kolkata is 02:30 UTC", () => {
+    expect(zonedTime("2026-11-20", "08:00", "Asia/Kolkata").toISOString()).toBe("2026-11-20T02:30:00.000Z");
+  });
+  it("uses the India date, not the device date", () => {
+    // 20:00 UTC on the 20th is already 01:30 on the 21st in India
+    expect(dateKeyInZone(new Date("2026-11-20T20:00:00Z"), "Asia/Kolkata")).toBe("2026-11-21");
+  });
+});

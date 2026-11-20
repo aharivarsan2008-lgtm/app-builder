@@ -19,11 +19,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { callPlan, initialCallState } from "@/lib/calls";
 import { LANGS } from "@/lib/i18n";
-import { atTime, lastDate, nextOccurrence, occursOn, toDateKey, fromDateKey } from "@/lib/schedule";
+import { lastDate, nextOccurrence, occursOn, zonedTime } from "@/lib/schedule";
 import { speak } from "@/lib/speech";
-import { actions, useAppState } from "@/lib/store";
+import { findLog, todayKey, useActions, useAppState } from "@/lib/store";
 
-export const Route = createFileRoute("/reminders/$id")({
+export const Route = createFileRoute("/_authenticated/reminders/$id")({
   head: () => ({
     meta: [
       { title: "Reminder details — CareCall India" },
@@ -55,7 +55,8 @@ function ReminderDetails() {
   const { id } = Route.useParams();
   const state = useAppState();
   const navigate = useNavigate();
-  const { t, fmtHm, fmtDate, weekdayShort } = useT();
+  const { t, fmtHm, fmtDateKey, weekdayShort } = useT();
+  const actions = useActions();
   if (!state) return <AppShell title={t("details")} back>{null}</AppShell>;
   const r = state.reminders.find((x) => x.id === id);
   if (!r) {
@@ -68,13 +69,13 @@ function ReminderDetails() {
       </AppShell>
     );
   }
-  const today = toDateKey(new Date());
+  const today = todayKey(state);
   const isToday = occursOn(r, today);
-  const log = state.logs.find((l) => l.id === `${r.id}:${today}`);
+  const log = findLog(state, r.id, today);
   const nextDate = nextOccurrence(r, today);
   const end = lastDate(r);
   const med = state.medicines.find((m) => m.id === r.medicineId);
-  const longDate = (k: string) => fmtDate(fromDateKey(k), { weekday: "long", day: "numeric", month: "long" });
+  const longDate = (k: string) => fmtDateKey(k);
 
   const repeatText =
     r.repeat === "once"
@@ -111,7 +112,7 @@ function ReminderDetails() {
             <div className="mb-4">
               <StatusBadge status={log?.status ?? "scheduled"} />
             </div>
-            <CallPlanList plan={callPlan(log ?? initialCallState(), atTime(today, r.time))} />
+            <CallPlanList plan={callPlan(log ?? initialCallState(), zonedTime(today, r.time, state.profile.timezone))} />
             <Button asChild size="lg" className="mt-5">
               <Link to="/call" search={{ reminderId: r.id, record: true }}>
                 <PhoneCall aria-hidden /> {t("simulateToday")}
@@ -176,8 +177,9 @@ function ReminderDetails() {
               <AlertDialogCancel className="min-h-13 rounded-full text-lg">{t("back")}</AlertDialogCancel>
               <AlertDialogAction
                 className="min-h-13 rounded-full bg-destructive text-lg text-destructive-foreground"
-                onClick={() => {
-                  actions.deleteReminder(r.id);
+                onClick={async () => {
+                  const ok = await actions.deleteReminder(r.id);
+                  if (ok === null) return;
                   toast.success(t("deleted"));
                   navigate({ to: "/home" });
                 }}

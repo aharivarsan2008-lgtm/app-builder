@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { ChevronRight, PhoneCall, Plus, TriangleAlert } from "lucide-react";
 import { AppShell } from "@/components/carecall/app-shell";
 import { Card, CategoryIcon, SectionTitle, StatusBadge } from "@/components/carecall/bits";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { isLowStock } from "@/lib/stock";
 import { todaysReminders, useAppState } from "@/lib/store";
 
-export const Route = createFileRoute("/home")({
+export const Route = createFileRoute("/_authenticated/home")({
   head: () => ({
     meta: [
       { title: "Today — CareCall India" },
@@ -24,6 +25,11 @@ export const Route = createFileRoute("/home")({
 function HomePage() {
   const state = useAppState();
   const { t, fmtHm, fmtDate } = useT();
+  const navigate = useNavigate();
+  const needsLanguage = state ? !state.profile.onboarded : false;
+  useEffect(() => {
+    if (needsLanguage) navigate({ to: "/language", replace: true });
+  }, [needsLanguage, navigate]);
   if (!state) return <AppShell>{null}</AppShell>;
   const items = todaysReminders(state);
   const low = state.medicines.filter(isLowStock);
