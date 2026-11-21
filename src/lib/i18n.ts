@@ -20,6 +20,7 @@ const en = {
   home: "Home",
   medicine: "Medicine",
   history: "Calls",
+  navCalls: "Calls",
   profile: "Profile",
   goodMorning: "Hello",
   today: "Today",
@@ -152,6 +153,7 @@ const en = {
   authFailed: "Could not sign in. Please check and try again.",
   phoneNotReady: "Phone sign-in is not switched on yet. Please use email for now.",
   emailTaken: "This email already has an account. Please sign in.",
+  weakPassword: "This password is too easy to guess. Please choose a different one.",
   signedInAs: "Signed in as",
 };
 
@@ -171,6 +173,7 @@ const hi: Record<StrKey, string> = {
   home: "होम",
   medicine: "दवा",
   history: "कॉल",
+  navCalls: "कॉल",
   profile: "प्रोफ़ाइल",
   goodMorning: "नमस्ते",
   today: "आज",
@@ -303,6 +306,7 @@ const hi: Record<StrKey, string> = {
   authFailed: "साइन इन नहीं हो सका। कृपया जाँचें और फिर कोशिश करें।",
   phoneNotReady: "फ़ोन से साइन इन अभी चालू नहीं है। अभी ईमेल इस्तेमाल करें।",
   emailTaken: "इस ईमेल का खाता पहले से है। कृपया साइन इन करें।",
+  weakPassword: "यह पासवर्ड बहुत आसान है। कृपया कोई दूसरा पासवर्ड चुनें।",
   signedInAs: "साइन इन:",
 };
 
@@ -320,6 +324,7 @@ const ta: Record<StrKey, string> = {
   home: "முகப்பு",
   medicine: "மருந்து",
   history: "அழைப்புகள்",
+  navCalls: "அழைப்பு",
   profile: "சுயவிவரம்",
   goodMorning: "வணக்கம்",
   today: "இன்று",
@@ -452,6 +457,7 @@ const ta: Record<StrKey, string> = {
   authFailed: "உள்நுழைய முடியவில்லை. சரிபார்த்து மீண்டும் முயலவும்.",
   phoneNotReady: "தொலைபேசி உள்நுழைவு இன்னும் இயக்கப்படவில்லை. இப்போது மின்னஞ்சலைப் பயன்படுத்தவும்.",
   emailTaken: "இந்த மின்னஞ்சலுக்கு ஏற்கனவே கணக்கு உள்ளது. உள்நுழையவும்.",
+  weakPassword: "இந்த கடவுச்சொல் எளிதில் ஊகிக்கக்கூடியது. வேறு ஒன்றைத் தேர்ந்தெடுக்கவும்.",
   signedInAs: "உள்நுழைந்தவர்:",
 };
 

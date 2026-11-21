@@ -84,7 +84,14 @@ function AuthPage() {
       });
       setBusy(false);
       if (err) {
-        setError(err.message.toLowerCase().includes("registered") ? t("emailTaken") : t("authFailed"));
+        const msg = err.message.toLowerCase();
+        setError(
+          msg.includes("registered")
+            ? t("emailTaken")
+            : err.code === "weak_password" || msg.includes("weak")
+              ? t("weakPassword")
+              : t("authFailed"),
+        );
         return;
       }
       if (data.session) navigate({ to: "/language", replace: true });

@@ -9,7 +9,7 @@ import { useT } from "./use-t";
 const NAV = [
   { to: "/home", key: "home", icon: House },
   { to: "/medicine", key: "medicine", icon: Pill },
-  { to: "/history", key: "history", icon: History },
+  { to: "/history", key: "navCalls", icon: History },
   { to: "/profile", key: "profile", icon: UserRound },
 ] as const;
 
@@ -28,7 +28,7 @@ export function AppShell({
 }) {
   const query = useAppQuery();
   const state = query.data;
-  const { t } = useT();
+  const { t, lang } = useT();
   const router = useRouter();
 
   return (
@@ -70,7 +70,7 @@ export function AppShell({
         >
           <ul className="grid grid-cols-4">
             {NAV.map(({ to, key, icon: Icon }) => (
-              <li key={to}>
+              <li key={to} className="min-w-0">
                 <Link
                   to={to}
                   className="group flex min-h-21 flex-col items-center justify-center gap-1 text-sm font-bold text-muted-foreground"
@@ -79,7 +79,7 @@ export function AppShell({
                   <span className="flex h-9 w-16 items-center justify-center rounded-full transition-colors group-aria-[current=page]:bg-primary-soft">
                     <Icon className="size-7" aria-hidden />
                   </span>
-                  {t(key)}
+                  <span className={cn("w-full px-0.5 text-center", lang === "ta" && "text-xs")}>{t(key)}</span>
                 </Link>
               </li>
             ))}
