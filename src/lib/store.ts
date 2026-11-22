@@ -2,9 +2,9 @@ import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { callTimes, nextCallAt, recordCall, type CallAttempt, type CallOutcome, type CallState, type CallStatus } from "./calls";
+import type { AttemptResult, CallAttempt, CallState, CallStatus } from "./calls";
 import { translate, type Lang } from "./i18n";
-import { dateKeyInZone, DEFAULT_TIMEZONE, occursOn, zonedTime, type EndMode, type RepeatMode } from "./schedule";
+import { dateKeyInZone, DEFAULT_TIMEZONE, occursOn, type EndMode, type RepeatMode } from "./schedule";
 
 export type Category = "task" | "medicine" | "insulin" | "appointment";
 export type Voice = "female" | "male" | "slow";
@@ -64,18 +64,11 @@ export const APP_QUERY_KEY = ["app-state"] as const;
 
 /* ---------- mapping between database rows and app shapes ---------- */
 
-const DB_STATUS: Record<CallStatus, string> = {
-  scheduled: "scheduled",
-  in_progress: "calling",
-  completed: "completed",
-  not_confirmed: "not_confirmed",
-};
 const fromDbStatus = (s: string): CallStatus =>
   s === "calling" ? "in_progress" : s === "completed" ? "completed" : s === "scheduled" ? "scheduled" : "not_confirmed";
 
-const DB_RESULT: Record<CallOutcome, string> = { pressed_1: "confirmed", answered_no_press: "answered", no_answer: "no_answer" };
-const fromDbResult = (r: string): CallOutcome =>
-  r === "confirmed" ? "pressed_1" : r === "answered" ? "answered_no_press" : "no_answer";
+const fromDbResult = (r: string): AttemptResult =>
+  r === "confirmed" ? "pressed_1" : r === "answered" ? "answered_no_press" : r === "initiated" ? "ringing" : "no_answer";
 
 type OccurrenceRow = {
   id: string;
@@ -159,13 +152,19 @@ async function fetchAppState(): Promise<AppState | null> {
   };
 }
 
-export function useAppQuery() {
-  return useQuery({ queryKey: APP_QUERY_KEY, queryFn: fetchAppState, staleTime: 30_000 });
+/** `pollMs` keeps screens that follow the automatic scheduler up to date. */
+export function useAppQuery(pollMs?: number) {
+  return useQuery({
+    queryKey: APP_QUERY_KEY,
+    queryFn: fetchAppState,
+    staleTime: 30_000,
+    ...(pollMs ? { refetchInterval: pollMs } : {}),
+  });
 }
 
 /** Signed-in user's data, or null while loading / signed out. */
-export function useAppState(): AppState | null {
-  return useAppQuery().data ?? null;
+export function useAppState(pollMs?: number): AppState | null {
+  return useAppQuery(pollMs).data ?? null;
 }
 
 export function todayKey(s: AppState) {
@@ -282,56 +281,6 @@ async function deleteReminder(id: string) {
   if (error) fail(error);
 }
 
-/**
- * Record one call outcome for a reminder on a date. The 3-call rule comes from calls.ts;
- * the database blocks a 4th call and reopening a finished reminder, and lowers linked stock on completion.
- */
-async function recordCallOutcome(reminder: Reminder, date: string, outcome: CallOutcome, timezone: string) {
-  const sched = zonedTime(date, reminder.time, timezone);
-  const select = "id, reminder_id, scheduled_at, status, call_attempts(attempt_number, initiated_at, result)";
-  const load = () =>
-    supabase.from("reminder_occurrences").select(select).eq("reminder_id", reminder.id).eq("scheduled_at", sched.toISOString()).maybeSingle();
-
-  let { data: occ, error } = await load();
-  if (error) fail(error);
-  if (!occ) {
-    const ins = await supabase
-      .from("reminder_occurrences")
-      .insert({ reminder_id: reminder.id, scheduled_at: sched.toISOString(), next_call_at: sched.toISOString() })
-      .select(select)
-      .single();
-    if (ins.error && ins.error.code !== "23505") fail(ins.error);
-    occ = ins.data ?? (await load()).data;
-    if (!occ) fail("Could not start the reminder");
-  }
-
-  const state = toCallState(occ as OccurrenceRow);
-  const callAt = callTimes(sched)[state.attempts.length] ?? new Date();
-  const next = recordCall(state, outcome, callAt);
-  if (next === state) return; // finished already: nothing changes
-
-  const attempt = next.attempts[next.attempts.length - 1]!;
-  const a = await supabase.from("call_attempts").insert({
-    occurrence_id: occ.id,
-    attempt_number: attempt.number,
-    initiated_at: attempt.at,
-    ended_at: attempt.at,
-    result: DB_RESULT[outcome],
-  });
-  if (a.error) fail(a.error);
-
-  const upd = await supabase
-    .from("reminder_occurrences")
-    .update({
-      status: DB_STATUS[next.status],
-      call_count: next.attempts.length,
-      next_call_at: nextCallAt(next, sched)?.toISOString() ?? null,
-      completed_at: next.status === "completed" ? new Date().toISOString() : null,
-    })
-    .eq("id", occ.id);
-  if (upd.error) fail(upd.error);
-}
-
 async function addMedicine(m: Omit<Medicine, "id">) {
   const { error } = await supabase.from("medicines").insert({
     name: m.name,
@@ -348,7 +297,7 @@ async function refill(id: string, qty: number) {
   if (error) fail(error);
 }
 
-const WRITES = { saveProfile, addReminder, deleteReminder, recordCallOutcome, addMedicine, refill };
+const WRITES = { saveProfile, addReminder, deleteReminder, addMedicine, refill };
 
 type Writes = typeof WRITES;
 export type Actions = {

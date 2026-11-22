@@ -6,6 +6,7 @@ import { AppShell } from "@/components/carecall/app-shell";
 import { CallPlanList } from "@/components/carecall/call-plan";
 import { Card, CategoryIcon, SectionTitle, StatusBadge } from "@/components/carecall/bits";
 import { useT } from "@/components/carecall/use-t";
+import { DevSchedulerButton } from "@/components/carecall/dev-scheduler";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -53,7 +54,7 @@ function Row({ icon, label, children }: { icon: ReactNode; label: string; childr
 
 function ReminderDetails() {
   const { id } = Route.useParams();
-  const state = useAppState();
+  const state = useAppState(30_000);
   const navigate = useNavigate();
   const { t, fmtHm, fmtDateKey, weekdayShort } = useT();
   const actions = useActions();
@@ -118,6 +119,7 @@ function ReminderDetails() {
                 <PhoneCall aria-hidden /> {t("simulateToday")}
               </Link>
             </Button>
+            <DevSchedulerButton className="mt-4" />
           </Card>
         </>
       )}

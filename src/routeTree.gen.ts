@@ -21,6 +21,7 @@ import { Route as AuthenticatedMedicineRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedRemindersIdRouteImport } from './routes/_authenticated/reminders.$id'
 import { Route as AuthenticatedRemindersNewRouteImport } from './routes/_authenticated/reminders.new'
+import { Route as ApiPublicJobsProcessDueRemindersRouteImport } from './routes/api/public/jobs/process-due-reminders'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -83,6 +84,12 @@ const AuthenticatedRemindersNewRoute =
     path: '/reminders/new',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicJobsProcessDueRemindersRoute =
+  ApiPublicJobsProcessDueRemindersRouteImport.update({
+    id: '/api/public/jobs/process-due-reminders',
+    path: '/api/public/jobs/process-due-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/reminders/$id': typeof AuthenticatedRemindersIdRoute
   '/reminders/new': typeof AuthenticatedRemindersNewRoute
+  '/api/public/jobs/process-due-reminders': typeof ApiPublicJobsProcessDueRemindersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -109,6 +117,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/reminders/$id': typeof AuthenticatedRemindersIdRoute
   '/reminders/new': typeof AuthenticatedRemindersNewRoute
+  '/api/public/jobs/process-due-reminders': typeof ApiPublicJobsProcessDueRemindersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -124,6 +133,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/reminders/$id': typeof AuthenticatedRemindersIdRoute
   '/_authenticated/reminders/new': typeof AuthenticatedRemindersNewRoute
+  '/api/public/jobs/process-due-reminders': typeof ApiPublicJobsProcessDueRemindersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reminders/$id'
     | '/reminders/new'
+    | '/api/public/jobs/process-due-reminders'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reminders/$id'
     | '/reminders/new'
+    | '/api/public/jobs/process-due-reminders'
   id:
     | '__root__'
     | '/'
@@ -166,6 +178,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/reminders/$id'
     | '/_authenticated/reminders/new'
+    | '/api/public/jobs/process-due-reminders'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -173,6 +186,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicJobsProcessDueRemindersRoute: typeof ApiPublicJobsProcessDueRemindersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -261,6 +275,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRemindersNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/jobs/process-due-reminders': {
+      id: '/api/public/jobs/process-due-reminders'
+      path: '/api/public/jobs/process-due-reminders'
+      fullPath: '/api/public/jobs/process-due-reminders'
+      preLoaderRoute: typeof ApiPublicJobsProcessDueRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -294,6 +315,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicJobsProcessDueRemindersRoute: ApiPublicJobsProcessDueRemindersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

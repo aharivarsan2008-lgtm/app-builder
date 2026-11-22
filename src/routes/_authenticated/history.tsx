@@ -68,7 +68,8 @@ function HistoryPage() {
                                 "size-4 rounded-full border-2",
                                 !a && "border-border bg-transparent",
                                 a?.outcome === "pressed_1" && "border-success bg-success",
-                                a && a.outcome !== "pressed_1" && "border-destructive bg-destructive",
+                                a?.outcome === "ringing" && l.status === "in_progress" && "border-accent bg-accent",
+                                a && a.outcome !== "pressed_1" && !(a.outcome === "ringing" && l.status === "in_progress") && "border-destructive bg-destructive",
                               )}
                             />
                           );

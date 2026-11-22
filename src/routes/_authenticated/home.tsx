@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/home")({
 });
 
 function HomePage() {
-  const state = useAppState();
+  const state = useAppState(30_000);
   const { t, fmtHm, fmtDate } = useT();
   const navigate = useNavigate();
   const needsLanguage = state ? !state.profile.onboarded : false;

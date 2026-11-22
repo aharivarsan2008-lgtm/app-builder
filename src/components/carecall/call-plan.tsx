@@ -1,11 +1,12 @@
-import { Ban, Check, Clock, PhoneMissed, Square } from "lucide-react";
+import { Ban, Check, Clock, PhoneCall, PhoneMissed, Square } from "lucide-react";
 import type { PlannedCall, PlannedCallState } from "@/lib/calls";
 import { cn } from "@/lib/utils";
 import { useT } from "./use-t";
 
-const STYLE: Record<PlannedCallState, { icon: typeof Check; cls: string; key: "st_confirmed" | "st_unconfirmed" | "st_upcoming" | "st_cancelled" | "st_stopped" }> = {
+const STYLE: Record<PlannedCallState, { icon: typeof Check; cls: string; key: "st_confirmed" | "st_unconfirmed" | "st_ringing" | "st_upcoming" | "st_cancelled" | "st_stopped" }> = {
   confirmed: { icon: Check, cls: "bg-success text-success-foreground", key: "st_confirmed" },
   unconfirmed: { icon: PhoneMissed, cls: "bg-destructive text-destructive-foreground", key: "st_unconfirmed" },
+  ringing: { icon: PhoneCall, cls: "bg-accent text-accent-foreground", key: "st_ringing" },
   upcoming: { icon: Clock, cls: "bg-secondary text-secondary-foreground border-2 border-input", key: "st_upcoming" },
   cancelled: { icon: Ban, cls: "bg-muted text-muted-foreground border-2 border-border", key: "st_cancelled" },
   stopped: { icon: Square, cls: "bg-muted text-muted-foreground border-2 border-border", key: "st_stopped" },
