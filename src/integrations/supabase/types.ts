@@ -280,6 +280,37 @@ export type Database = {
         Args: { _amount: number; _medicine_id: string; _reason: string }
         Returns: number
       }
+      cc_confirm_call: {
+        Args: { _now: string; _occurrence_id: string; _user: string }
+        Returns: boolean
+      }
+      cc_end_call: {
+        Args: {
+          _now: string
+          _occurrence_id: string
+          _outcome: string
+          _user: string
+        }
+        Returns: boolean
+      }
+      cc_process_due_reminders: {
+        Args: { _now?: string; _user?: string }
+        Returns: Json
+      }
+      cc_process_due_reminders_delayed: {
+        Args: { _delay_seconds?: number }
+        Returns: Json
+      }
+      cc_safe_tz: { Args: { _tz: string }; Returns: string }
+      confirm_reminder_call: {
+        Args: { _occurrence_id: string }
+        Returns: boolean
+      }
+      end_reminder_call: {
+        Args: { _occurrence_id: string; _outcome: string }
+        Returns: boolean
+      }
+      run_my_scheduler: { Args: never; Returns: Json }
     }
     Enums: {
       [_ in never]: never

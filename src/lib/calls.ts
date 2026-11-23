@@ -2,11 +2,13 @@
  * CareCall calling rule — the heart of the app.
  * Exactly 3 calls: scheduled time, +7 minutes, +14 minutes.
  * Only pressing 1 confirms. Answering alone is not confirmation.
+ * The live scheduler runs in the database (public.cc_process_due_reminders) with this same rule;
+ * keep both in sync. This file drives the screens and the unit tests.
  */
 export const RETRY_INTERVAL_MINUTES = 7;
 export const MAX_CALLS = 3;
 /** How long the last call waits for key 1 before the reminder is marked Not Confirmed. */
-export const FINAL_ANSWER_WINDOW_MINUTES = 7;
+export const FINAL_ANSWER_WINDOW_SECONDS = 20;
 
 export type CallOutcome = "pressed_1" | "answered_no_press" | "no_answer";
 /** A placed call is "ringing" until it is confirmed, hung up, or the next call replaces it. */
@@ -92,9 +94,10 @@ export function callPlan(state: CallState, scheduledAt: Date): PlannedCall[] {
 
 const MIN = 60_000;
 
-/** After the last call, the moment it stops waiting for key 1. */
-export function finalDeadline(scheduledAt: Date): Date {
-  return new Date(scheduledAt.getTime() + ((MAX_CALLS - 1) * RETRY_INTERVAL_MINUTES + FINAL_ANSWER_WINDOW_MINUTES) * MIN);
+/** After the last call, the moment it stops waiting for key 1: 20 seconds after call 3 was placed. */
+export function finalDeadline(scheduledAt: Date, lastCallAt?: string): Date {
+  const placed = lastCallAt ? new Date(lastCallAt).getTime() : scheduledAt.getTime() + (MAX_CALLS - 1) * RETRY_INTERVAL_MINUTES * MIN;
+  return new Date(placed + FINAL_ANSWER_WINDOW_SECONDS * 1000);
 }
 
 /**
@@ -121,7 +124,8 @@ export function schedulerStep(state: CallState, scheduledAt: Date, now: Date): S
     if (now.getTime() < due.getTime()) return { kind: "wait" };
     return { kind: "place_call", number: placed + 1, nextCallAt: times[placed + 1] ?? null };
   }
-  return now.getTime() >= finalDeadline(scheduledAt).getTime() ? { kind: "mark_not_confirmed" } : { kind: "wait" };
+  const deadline = finalDeadline(scheduledAt, state.attempts[MAX_CALLS - 1]?.at);
+  return now.getTime() >= deadline.getTime() ? { kind: "mark_not_confirmed" } : { kind: "wait" };
 }
 
 /** Apply a scheduler step to a reminder's state. The previous unanswered call counts as not confirmed. */

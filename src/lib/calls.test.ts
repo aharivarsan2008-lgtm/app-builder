@@ -84,12 +84,13 @@ describe("automatic scheduler", () => {
     expect(step3).toEqual({ kind: "place_call", number: 3, nextCallAt: null });
   });
 
-  it("call 3 waits 7 minutes for key 1, then marks Not Confirmed at +21 and never makes a 4th call", () => {
+  it("call 3 waits only 20 seconds for key 1, then marks Not Confirmed and never makes a 4th call", () => {
     let s = initialCallState();
     for (const m of [0, 7, 14]) s = tick(s, m);
     expect(s.attempts).toHaveLength(3);
-    expect(schedulerStep(s, at8, plus(20)).kind).toBe("wait");
-    s = tick(s, 21);
+    expect(schedulerStep(s, at8, plus(14 + 19 / 60)).kind).toBe("wait");
+    expect(schedulerStep(s, at8, plus(14 + 20 / 60)).kind).toBe("mark_not_confirmed");
+    s = tick(s, 14 + 20 / 60);
     expect(s.status).toBe("not_confirmed");
     expect(s.attempts.map((a) => a.outcome)).toEqual(["no_answer", "no_answer", "no_answer"]);
     expect(schedulerStep(s, at8, plus(60)).kind).toBe("wait");

@@ -8,6 +8,13 @@
       "when": 1795189171808,
       "tag": "0000_carecall_core_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795451070018,
+      "tag": "0001_server_side_three_call_scheduler",
+      "breakpoints": true
     }
   ]
 }
