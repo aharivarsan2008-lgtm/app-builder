@@ -6,6 +6,7 @@
 - [x] Move app data from browser storage to the database, keep design unchanged
 - [x] Full signed-in flow tested: sign-up, language, call confirm / not confirmed, stock, refill, history, new reminder, sign-out
 - [ ] Phone SMS sign-in needs an SMS provider connected in Auth settings (user)
-- [ ] Automatic 3-call scheduler running every minute (server-side timing, no duplicate calls)
-- [ ] Today's call screen follows the scheduler; developer-only "Run scheduler now" button
-- [ ] Test the scheduler end-to-end (confirm, not confirmed, stock once, no 4th call)
+- [x] Automatic 3-call scheduler inside the database (every minute + 20 s final window), runs without the app open or published
+- [x] Today's call screen follows the scheduler; preview-only "Run scheduler now" button with clear messages
+- [x] Tested: confirm on call 1, confirm on call 2, Not Confirmed after 3, stock once, no duplicates
+- [ ] Real phone calls (Exotel) — not started, on hold by request
