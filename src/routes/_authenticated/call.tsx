@@ -1,6 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, CircleAlert, FastForward, PhoneOff, Phone, Volume2, BellOff } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { CallPlanList } from "@/components/carecall/call-plan";
@@ -17,7 +16,7 @@ import {
   type CallOutcome,
   type CallState,
 } from "@/lib/calls";
-import { confirmReminderCall, endReminderCall } from "@/lib/scheduler.functions";
+import { confirmRingingCall, endRingingCall } from "@/lib/scheduler";
 import { zonedTime } from "@/lib/schedule";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { APP_QUERY_KEY, findLog, todayKey, useAppState, type Reminder } from "@/lib/store";
@@ -72,8 +71,6 @@ function LiveCall({ reminder }: { reminder: Reminder }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { t, fmtTime } = useT();
-  const confirmFn = useServerFn(confirmReminderCall);
-  const endFn = useServerFn(endReminderCall);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => new Date());
 
@@ -116,9 +113,9 @@ function LiveCall({ reminder }: { reminder: Reminder }) {
           callNumber={ringing.number}
           at={new Date(ringing.at)}
           busy={busy}
-          onConfirm={() => act(() => confirmFn({ data: { occurrenceId: log.id } }))}
-          onHangUp={() => act(() => endFn({ data: { occurrenceId: log.id, outcome: "answered" } }))}
-          onNoAnswer={() => act(() => endFn({ data: { occurrenceId: log.id, outcome: "no_answer" } }))}
+          onConfirm={() => act(() => confirmRingingCall(log.id))}
+          onHangUp={() => act(() => endRingingCall(log.id, "answered"))}
+          onNoAnswer={() => act(() => endRingingCall(log.id, "no_answer"))}
         />
       ) : (
         <>
