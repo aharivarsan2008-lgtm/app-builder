@@ -1,5 +1,15 @@
-import { LANGS, type Lang } from "./i18n";
+import { LANGS, translate, type Lang } from "./i18n";
 import type { Voice } from "./store";
+
+/** The full sentence spoken on a call: intro, reminder message, press-1 instruction. */
+export function callScript(message: string, lang: Lang): string {
+  return `${translate(lang, "speechIntro")} ${message}. ${translate(lang, "speechOutro")}`;
+}
+
+/** Speak the full call script in the reminder's own language and voice. */
+export function speakCallScript(message: string, lang: Lang, voice: Voice) {
+  return speak(callScript(message, lang), lang, voice);
+}
 
 /** Read the reminder message aloud with the browser's voice (demo of the call audio). */
 export function speak(text: string, lang: Lang, voice: Voice) {

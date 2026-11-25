@@ -18,7 +18,7 @@ import {
 } from "@/lib/calls";
 import { confirmRingingCall, endRingingCall } from "@/lib/scheduler";
 import { zonedTime } from "@/lib/schedule";
-import { speak, stopSpeaking } from "@/lib/speech";
+import { speakCallScript, stopSpeaking } from "@/lib/speech";
 import { APP_QUERY_KEY, findLog, todayKey, useAppState, type Reminder } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -262,6 +262,12 @@ function RingingView(props: {
 }) {
   const { reminder, callNumber, at, busy } = props;
   const { t, fmtTime } = useT();
+
+  // Read the reminder aloud as soon as the call starts ringing.
+  useEffect(() => {
+    speakCallScript(reminder.message, reminder.language, reminder.voice);
+  }, [reminder.message, reminder.language, reminder.voice]);
+
   return (
     <section aria-live="assertive" className="flex flex-1 flex-col">
       <div className="mt-6 flex flex-col items-center text-center">
@@ -280,8 +286,13 @@ function RingingView(props: {
       <div className="mt-5 rounded-3xl bg-call-foreground/10 p-4">
         <p className="text-lg font-bold text-accent">{reminder.title}</p>
         <p className="mt-1 text-xl leading-snug">“{reminder.message}”</p>
-        <Button variant="callGhost" size="sm" className="mt-3" onClick={() => speak(reminder.message, reminder.language, reminder.voice)}>
-          <Volume2 aria-hidden /> {t("playMessage")}
+        <Button
+          variant="callGhost"
+          size="sm"
+          className="mt-3"
+          onClick={() => speakCallScript(reminder.message, reminder.language, reminder.voice)}
+        >
+          <Volume2 aria-hidden /> {t("replayVoice")}
         </Button>
       </div>
 
