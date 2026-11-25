@@ -15,6 +15,13 @@
       "when": 1795451070018,
       "tag": "0001_server_side_three_call_scheduler",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795612614866,
+      "tag": "0002_secure_call_records_permissions",
+      "breakpoints": true
     }
   ]
 }

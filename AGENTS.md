@@ -32,6 +32,6 @@ use the editor.
 ## Project rules (CareCall India)
 
 - The live 3-call timing runs in the database (`public.cc_process_due_reminders`, run by pg_cron each minute plus a delayed pass for the final key-1 window); `src/lib/calls.ts` mirrors the same rule for screens and unit tests — change both together, so calls fire even when the app is closed or unpublished.
-- Call actions (run scheduler for me, confirm, end call) go through security-definer RPCs scoped to `auth.uid()` in `src/lib/scheduler.ts`; never write call attempts directly from screens — prevents duplicate or 4th calls.
+- `call_attempts`, `reminder_occurrences`, `stock_history`, and `medicines.current_stock` are read-only for `authenticated` at both GRANT and RLS level; server-side scheduler and future Exotel webhook write via `service_role` (`cc_*` functions), refills/manual corrections go through `apply_stock_change()`, and on-screen pre-Exotel test actions go through `src/lib/scheduler.ts` — prevents client tampering with call logs or stock.
 - App data lives in Lovable Cloud and is read through one react-query query in `src/lib/store.ts` (`useAppState`); screens render after it loads — one shared, cacheable state.
 - All UI text goes through `src/lib/i18n.ts` (`useT()`); every key must exist for en, hi and ta — the app is used in all three languages.

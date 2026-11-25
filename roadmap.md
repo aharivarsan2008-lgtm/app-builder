@@ -9,4 +9,5 @@
 - [x] Automatic 3-call scheduler inside the database (every minute + 20 s final window), runs without the app open or published
 - [x] Today's call screen follows the scheduler; preview-only "Run scheduler now" button with clear messages
 - [x] Tested: confirm on call 1, confirm on call 2, Not Confirmed after 3, stock once, no duplicates
+- [x] Secured call records and stock permissions (users can only read own call attempts, occurrences, stock history; no direct writes to call records or stock counts)
 - [ ] Real phone calls (Exotel) — not started, on hold by request
